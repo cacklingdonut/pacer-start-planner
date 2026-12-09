@@ -62,7 +62,7 @@ header.masthead { padding: 0.5rem 0 1.75rem; }
 }
 .eyebrow .spark { font-size: 1rem; letter-spacing: 0.2em; }
 h1 { font-size: var(--text-xl); font-weight: 600; max-width: 22ch; }
-.tagline { color: var(--muted); margin-top: 0.5rem; max-width: 56ch; }
+.tagline {  margin-top: 0.5rem; max-width: 56ch; }
 
 .card {
   background: var(--surface);
@@ -185,9 +185,10 @@ table.data td.rm { width: 2.2rem; text-align: center; }
 .btn.primary:hover { background: #1c46a0; }
 .btn.small { padding: 0.25rem 0.6rem; font-size: var(--text-xs); }
 
-footer.caveats { color: var(--muted); font-size: var(--text-sm); border-top: 1px solid var(--border); padding-top: 1.2rem; }
+footer.caveats { color: var(--ink); font-size: var(--text-base); border-top: 1px solid var(--border); padding-top: 1.2rem; }
 footer.caveats ul { margin: 0.5rem 0 0 1.1rem; }
 footer.caveats li { margin-bottom: 0.3rem; max-width: 75ch; }
+footer.caveats h3.how { color: var(--ink); }
 h3.how { font-size: var(--text-lg); margin: 0.6rem 0 0.5rem; }
 .how p { color: var(--muted); font-size: var(--text-sm); margin-bottom: 0.5rem; }
 @media (max-width: 560px) {
@@ -208,17 +209,11 @@ ol.steps > li.run-walk-note::before { display: none; }
 <div class="wrap">
   <header class="masthead">
     <div class="eyebrow"><span class="spark">✦</span> half marathon</div>
-    <h1>Pacer Relay Planner</h1>
-    <h1><span style="color:red;">NONFINAL TOOL V 0.6</h1>
-      <h3>Recent updates -- Nov 12</h3>
-        <ul style="margin-left: 24px; list-style-type: disc;">
-          <li>Warn runners at risk of being swept (based on finish time)</li>
-          <li>Suggest a particular starting corral to drop back to if appropriate</li>
-          <li>Suggest 5 & 6 min run intervals for segments faster than 7:45 min/mile</li>
-        </ul>
-    <p class="tagline">Can't start in the same corral as your pace group? This tool finds the plan that
-      maximizes your time with the pacers while still hitting your goal time — catching groups,
-      riding with them, and handing off down the course.</p>
+    <h1>Pacer Relay Planner </h1>
+    <p class="tagline">Can't start in the same corral as your pace group? Make a plan that
+      maximizes your time with the pacers while still hitting your goal time! Catch a group,
+      cruise with them, and (if needed) finish strong on your own.</p>
+    <p style="margin-top: 0.8rem"><a href="race-day.html">Click here for the Race-Day fine tuning page. GOOD LUCK!!</a></p>
   </header>
 
   <section class="card" aria-label="Your race">
@@ -235,15 +230,9 @@ ol.steps > li.run-walk-note::before { display: none; }
         <span class="hint" id="corral-hint"></span>
       </label>
       <label class="field">Start time (optional)
-        <input type="text" id="fixed-start" placeholder="5:15 or blank" inputmode="numeric">
-        <span class="hint">Blank = tool picks the best start</span>
+        <input type="text" id="fixed-start" placeholder="5:15 (optional)" inputmode="numeric">
+        <span class="hint">Blank = pick optimal start time</span>
       </label>
-      <div class="check-row">
-        <input type="checkbox" id="exact" checked>
-        <span>Finish exactly at goal
-          <span class="hint">Checked: finish at (not under) under goal</span>
-        </span>
-      </div>
     </div>
   </section>
 
@@ -290,13 +279,22 @@ ol.steps > li.run-walk-note::before { display: none; }
     <p>Each pace group is modeled as running a perfectly even split from the moment it crosses the start
       line. Given your corral-based or manually input start time,  we find which groups are catchable,
       where to join and leave each one, and your pace between them. The suggested plan maximizes time spent with
-      pacers subject to your goal time and your ±band pace range.</p>
+      pacers subject to your goal time and how much you're able to vary your pace from the average goal pace (the "±band pace range.")</p>
     <ul>
-      <li>Corral start times and pacer crossings are estimates for the Wine & Dine half — refine them
-        in the assumptions panel once actual results are published.</li>
-      <li>"Paced" time means staying within sight of the group's sign — a plan is a guide, not a guarantee.</li>
+      <li>Corral start times and pacer crossings are estimates based on the 2026 Wine & Dine half.</li>
+      <li>"Paced" time means staying within sight of the group's sign.<\</li>
+      <li>A plan is a guide, not a guarantee.</li>
     </ul>
   </footer>
+
+  <section aria-label="Recent updates" style="margin-top: 1.25rem">
+    <h3 class="how">V1.0 Recent updates -- Dec 8</h3>
+    <ul style="margin-left: 24px; list-style-type: disc;">
+      <li>New race day page to precisely figure out when to run away from pacers based on when you catch them</li>
+      <li>Clean up some words and figure formatting</li>
+    </ul>
+  </section>
+
 </div>
 
 <script>
@@ -814,17 +812,20 @@ function groupReachability(input) {
     return (h - 5) * 60 + min + sec / 60;
   }
   function fmtClock(min) { // minutes after 5:00 -> "5:27:30 AM"
-    let t = Math.round(min * 60);
-    let h = 5 + Math.floor(t / 3600); t %= 3600;
-    const mnt = Math.floor(t / 60), s = t % 60;
+    let t = 300 * 60 + Math.round(min * 60);
+    t = ((t % 86400) + 86400) % 86400;
+    let h = Math.floor(t / 3600);
+    const mnt = Math.floor((t % 3600) / 60);
+    const s = t % 60;
     const ampm = h < 12 ? 'AM' : 'PM';
     let hh = h % 12; if (hh === 0) hh = 12;
     return `${hh}:${String(mnt).padStart(2, '0')}:${String(s).padStart(2, '0')} ${ampm}`;
   }
   function fmtClockShort(min) {
-    let t = Math.round(min * 60);
-    let h = 5 + Math.floor(t / 3600); t %= 3600;
-    const mnt = Math.floor(t / 60);
+    let t = 300 * 60 + Math.round(min * 60);
+    t = ((t % 86400) + 86400) % 86400;
+    let h = Math.floor(t / 3600);
+    const mnt = Math.floor((t % 3600) / 60);
     const ampm = h < 12 ? 'AM' : 'PM';
     let hh = h % 12; if (hh === 0) hh = 12;
     return `${hh}:${String(mnt).padStart(2, '0')} ${ampm}`;
@@ -949,7 +950,7 @@ function groupReachability(input) {
 
     const pacers = readPacers().filter(p => p.chip >= 30 && p.chip <= 600 && p.start != null && isFinite(p.start));
     const pins = state.pinned.slice();
-    const baseInput = { pacers, D, cstart, smax, T, band, exact: $('exact').checked };
+    const baseInput = { pacers, D, cstart, smax, T, band, exact: true };
     const res = solveBestPlan({ ...baseInput, pinnedLabels: pins });
     let unconstrained = null;
     if (pins.length) {
@@ -1036,9 +1037,9 @@ function groupReachability(input) {
 
 
         <ol class="steps">${renderSteps({ plan, best, goalPace, T, corral, cs, D, launchCorral })}</ol>
-        <figure class="chart-card">${renderChart({ plan, best, pacers, elig, reach, D })}
-          <figcaption>Gold = running with a pace group · blue = on your own · faint lines = pace groups
-            (tinted if in your ±${fmtPace(band)}/mi band and usable in a plan that hits your goal). Distance vs. clock time.</figcaption>
+        <figure class="chart-card">${renderChart({ plan, pacers, D })}
+          <figcaption>Gold = run with a pace group; Blue = run on your own; Gray dashed lines = pace groups you aren't using
+          </figcaption>
         </figure>
       </section>`;
     host.innerHTML = stats;
@@ -1093,11 +1094,15 @@ function groupReachability(input) {
   }
 
   // ---------- chart ----------
-  function renderChart({ plan, best, pacers, elig, reach, D }) {
-    const W = 880, H = 540, mL = 62, mR = 108, mT = 16, mB = 38;
+  function renderChart({ plan, pacers, D }) {
+    const W = 880, H = 540, mL = 82, mR = 108, mT = 16, mB = 38;
     const plotW = W - mL - mR, plotH = H - mT - mB;
-    const tMax = Math.max(plan.f, ...pacers.map(p => p.start + p.chip)) + 4;
-    const tMin = -5;
+    const earliestCorralStart = Math.min(...CORRALS
+      .map(c => state.corralStarts[c])
+      .filter(start => Number.isFinite(start)));
+    const firstAxisTick = Math.round(earliestCorralStart / 30) * 30;
+    const tMin = Math.min(-5, firstAxisTick - 30);
+    const tMax = Math.max(plan.f, ...pacers.map(p => p.start + p.chip), firstAxisTick + 30) + 4;
     const X = (x) => mL + (x / D) * plotW;
     const Y = (t) => mT + plotH - ((t - tMin) / (tMax - tMin)) * plotH;
 
@@ -1109,19 +1114,26 @@ function groupReachability(input) {
         s += `<text x="${X(Math.min(mi, D))}" y="${H - mB + 18}" font-size="12" fill="#5c6380" text-anchor="middle">${Math.abs(mi - D) < 0.01 ? '13.1' : mi}</text>`;
       }
     }
-    for (let t = 0; t <= tMax; t += 15) {
-      if (t % 30 === 0) {
-        s += `<line x1="${mL}" y1="${Y(t)}" x2="${mL + plotW}" y2="${Y(t)}" stroke="#eee7da"/>`;
-        if (t >= 60) s += `<text x="${mL - 8}" y="${Y(t) + 4}" font-size="12" fill="#5c6380" text-anchor="end">${fmtClockShort(t)}</text>`;
-      } else {
-        s += `<line x1="${mL}" y1="${Y(t)}" x2="${mL + plotW}" y2="${Y(t)}" stroke="#f4efe4"/>`;
-      }
+    s += `<text x="${mL + plotW / 2}" y="${H - 5}" font-size="12" font-weight="700" fill="#5c6380" text-anchor="middle">Mile</text>`;
+    s += `<text x="32" y="${mT + plotH / 2 +50}" font-size="12" font-weight="700" fill="#5c6380" text-anchor="middle" transform="rotate(-90 32 ${mT + plotH / 2})">Time of day</text>`;
+    s += `<text x="${W - 24}" y="${mT + plotH / 2-10}" font-size="12" font-weight="700" fill="#5c6380" text-anchor="middle" transform="rotate(-90 ${W - 24} ${mT + plotH / 2})">Gun time</text>`;
+    for (let t = Math.ceil(tMin / 15) * 15; t <= tMax; t += 15) {
+      s += `<line x1="${mL}" y1="${Y(t)}" x2="${mL + plotW}" y2="${Y(t)}"
+        stroke="${t % 30 === 0 ? '#eee7da' : '#f4efe4'}"/>`;
+    }
+
+    for (let t = firstAxisTick; t >= tMin; t -= 30) {
+      s += `<text x="${mL - 26}" y="${Y(t) + 4}" font-size="12" fill="#5c6380" text-anchor="end">${fmtClockShort(t)}</text>`;
+    }
+    for (let t = firstAxisTick + 30; t <= tMax; t += 30) {
+      s += `<text x="${mL - 26}" y="${Y(t) + 4}" font-size="12" fill="#5c6380" text-anchor="end">${fmtClockShort(t)}</text>`;
     }
     // corral markers (inside plot edge, white-haloed)
     for (const c of CORRALS) {
       const t = state.corralStarts[c];
       if (t < tMin || t > tMax) continue;
-      s += `<text x="${mL + 6}" y="${Y(t) - 5}" font-size="12" font-weight="700" fill="#9aa0b8" stroke="#fff" stroke-width="3" paint-order="stroke">${c}</text>`;
+      const xOffset = ['B', 'D', 'F'].includes(c) ? -10 : 6;
+      s += `<text x="${mL + xOffset}" y="${Y(t) +5}" font-size="12" font-weight="700" fill="#9aa0b8" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="${xOffset < 0 ? 'end' : 'start'}">${c}</text>`;
       s += `<line x1="${mL - 4}" y1="${Y(t)}" x2="${mL + 3}" y2="${Y(t)}" stroke="#9aa0b8" stroke-width="2"/>`;
     }
     // pacer lines + right-edge labels (with collision avoidance)
@@ -1130,16 +1142,12 @@ function groupReachability(input) {
       .filter(sg => sg.type === 'paced' && sg.to > sg.from + 1e-9)
       .map(sg => sg.pacer.label);
     const labelYs = [];
-    const placed = [];
     for (const p of pacers) {
       const used = usedLabels.includes(p.label);
-      // "on" = eligible AND usable in some goal-hitting plan (unreachable
-      // groups render faint, like out-of-band ones)
-      const on = elig.includes(p) && !(reach && reach.get(p.label) && !reach.get(p.label).rideable);
-      const color = used ? '#d97b00' : on ? '#8fa9e8' : '#d9d4c8';
-      const wdt = used ? 3 : on ? 1.6 : 1.1;
-      s += `<line x1="${X(0)}" y1="${Y(p.start)}" x2="${X(D)}" y2="${Y(p.start + p.chip)}" stroke="${color}" stroke-width="${wdt}"/>`;
-      labelYs.push({ y: Y(p.start + p.chip), p, used, on });
+      if (!used) {
+        s += `<line x1="${X(0)}" y1="${Y(p.start)}" x2="${X(D)}" y2="${Y(p.start + p.chip)}" stroke="#b3b3b3" stroke-width="1.2" stroke-dasharray="7 6"/>`;
+      }
+      labelYs.push({ y: Y(p.start + p.chip), p, used });
     }
     // enforce minimum vertical gap between labels (push downward, then clamp)
     labelYs.sort((a, b) => a.y - b.y);
@@ -1153,7 +1161,7 @@ function groupReachability(input) {
       if (labelYs[i + 1].y - labelYs[i].y < minGap) labelYs[i].y = labelYs[i + 1].y - minGap;
     }
     for (const L of labelYs) {
-      s += `<text x="${X(D) + 6}" y="${L.y + 4}" font-size="12" fill="${L.used ? '#8a5200' : L.on ? '#5470b8' : '#b3ae9f'}">${esc(L.p.label)}</text>`;
+      s += `<text x="${X(D) + 6}" y="${L.y + 4}" font-size="12" fill="${L.used ? '#8a5200' : '#888888'}">${esc(L.p.label)}</text>`;
     }
     // runner trajectory
     let px = 0, pt = plan.s;
@@ -1173,7 +1181,7 @@ function groupReachability(input) {
     s += `<text x="${X(0) + 12}" y="${Y(plan.s) + 4}" font-size="12" font-weight="700" fill="#2456c4" stroke="#fff" stroke-width="3" paint-order="stroke">You start</text>`;
     s += `<circle cx="${X(D)}" cy="${Y(plan.f)}" r="6" fill="#1d7a4c" stroke="#fff" stroke-width="2"/>`;
     s += `<text x="${X(D) - 8}" y="${Y(plan.f) - 12}" font-size="12" font-weight="700" fill="#1d7a4c" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="end">Finish ${fmtDur(plan.chip)}</text>`;
-    return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Chart of your trajectory versus the pace groups, distance versus clock time">${s}</svg>`;
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Chart of miles versus time of day and gun time">${s}</svg>`;
   }
 
   // ---------- events ----------
@@ -1182,8 +1190,6 @@ function groupReachability(input) {
       $(id).addEventListener('input', scheduleCompute);
       $(id).addEventListener('change', scheduleCompute);
     }
-    $('exact').addEventListener('change', scheduleCompute);
-
     // pin toggle: click an eligible group chip to force it into the plan
     $('results').addEventListener('click', (e) => {
       const chip = e.target.closest('button.chip[data-label]');
@@ -1247,7 +1253,7 @@ function groupReachability(input) {
       state.pacers = DEFAULT_PACERS.map(p => ({ ...p }));
       state.pinned = [];
       $('goal').value = '2:30'; $('corral').value = 'C'; $('fixed-start').value = '';
-      $('exact').checked = false; $('band').value = '1'; $('offset').value = '30';
+      $('band').value = '1'; $('offset').value = '30';
       $('smax').value = '5:58'; $('dist').value = '13.1094';
       renderCorralStarts(); renderPacerTable(); scheduleCompute();
     });
