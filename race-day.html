@@ -286,10 +286,6 @@ ol.steps > li.run-walk-note::before { display: none; }
         <label class="field">Pace band (± min/mi)
           <input type="text" id="band" value="1">
         </label>
-        <label class="field">First pacer offset (sec)
-          <input type="text" id="offset" value="30">
-          <span class="hint">Pacers cross the start this long after their corral opens</span>
-        </label>
         <label class="field">Latest start (clock)
           <input type="text" id="smax" value="5:58">
           <span class="hint">Last pacer start — you can hang back until then</span>
@@ -307,7 +303,6 @@ ol.steps > li.run-walk-note::before { display: none; }
       </table>
       <div class="btn-row">
         <button class="btn small" id="add-pacer">+ Add pace group</button>
-        <button class="btn small" id="rederive">Re-derive pacer starts from corrals</button>
         <button class="btn small" id="reset">Reset to Wine & Dine defaults</button>
       </div>
     </div>
@@ -802,22 +797,21 @@ function groupReachability(input) {
 (function () {
   'use strict';
 
-  const CORRALS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
-  const DEFAULT_CORRAL_STARTS = { A: 0, B: 3, C: 9, D: 15, E: 27, F: 39, G: 51 }; // minutes after 5:00
+  const DEFAULT_CORRAL_STARTS = { A: 0, B: 3, C: 9, D: 15, E: 25, F: 37, G: 49 }; // minutes after 5:00
+  const CORRALS = Object.keys(DEFAULT_CORRAL_STARTS);
+  const SWEEP_CUTOFF_MINUTES = 270; // 9:30 AM, minutes after 5:00 AM.
   const DEFAULT_PACERS = [
-    { chip: 105, corral: 'A', start: 0.5 },
-    { chip: 120, corral: 'A', start: 1.5 },
-    { chip: 130, corral: 'B', start: 3.5 },
-    { chip: 135, corral: 'B', start: 6.0 },
-    { chip: 140, corral: 'C', start: 9.5 },
-    { chip: 150, corral: 'D', start: 15.5 },
-    { chip: 160, corral: 'D', start: 21.0 },
-    { chip: 170, corral: 'E', start: 27.5 },
-    { chip: 180, corral: 'E', start: 33.0 },
-    { chip: 180, corral: 'F', start: 39.5 },
-    { chip: 190, corral: 'F', start: 45.0 },
-    { chip: 200, corral: 'G', start: 51.5 },
-    { chip: 210, corral: 'G', start: 58.0 },
+    { chip: 90, corral: 'A', start: 0.0 },
+    { chip: 105, corral: 'A', start: 1.5 },
+    { chip: 120, corral: 'B', start: 3.0 },
+    { chip: 135, corral: 'C', start: 9.0 },
+    { chip: 150, corral: 'D', start: 15.0 },
+    { chip: 160, corral: 'E', start: 25.0 },
+    { chip: 170, corral: 'F', start: 37.0 },
+    { chip: 180, corral: 'F', start: 43.0 },
+    { chip: 190, corral: 'G', start: 49.0 },
+    { chip: 200, corral: 'G', start: 52.0 },
+    { chip: 210, corral: 'G', start: 55.0 },
   ];
 
   // ---------- state ----------
@@ -971,8 +965,8 @@ function groupReachability(input) {
     const cs = state.corralStarts[corral];
     $('corral-hint').textContent = `Corral ${corral} opens ${fmtClockShort(cs)}`;
 
-    if (T == null || T < 60 || T > 420) {
-      $('notices').innerHTML = `<div class="notice warn">Enter a goal finish time between 1:00 and 7:00 (for example 2:30).</div>`;
+    if (T == null || T < 60) {
+      $('notices').innerHTML = `<div class="notice warn">Enter a goal finish time of at least 1:00 (for example 2:30).</div>`;
       results.innerHTML = '';
       raceDayPlan = null;
       raceDayContext = null;
@@ -998,6 +992,18 @@ function groupReachability(input) {
       cstart = fixedStart;
       smax = fixedStart; // pin the start exactly
     }
+    const maxGoalTime = SWEEP_CUTOFF_MINUTES - cstart - 1 / 60;
+    if (T > maxGoalTime) {
+      const message = `For corral ${corral}, your goal must be no more than ${fmtDur(maxGoalTime)} to finish before the course cutoff at ${fmtClock(SWEEP_CUTOFF_MINUTES)}.`;
+      $('notices').innerHTML = notices.concat({ cls: 'warn', msg: message }).map(n => `<div class="notice ${n.cls}">${esc(n.msg)}</div>`).join('');
+      $('results').innerHTML = '';
+      raceDayPlan = null;
+      raceDayContext = null;
+      $('race-day-result').className = 'race-day-result warn';
+      $('race-day-result').textContent = message;
+      return;
+    }
+    smax = Math.min(smax, SWEEP_CUTOFF_MINUTES - T - 1 / 60);
 
     const pacers = readPacers().filter(p => p.chip >= 30 && p.chip <= 600 && p.start != null && isFinite(p.start));
     const pins = state.pinned.slice();
@@ -1253,7 +1259,7 @@ function groupReachability(input) {
       }
     }
 
-    const afterBalloons = Math.round(plan.f*60) > 270*60; // True if you may get swept! 270 = minutes after 5AM. Change for other races.
+    const afterBalloons = Math.round(plan.f * 60) > SWEEP_CUTOFF_MINUTES * 60;
 
     const chipBuf = T - plan.chip;
     items.push(`<li><span class="t">Cross the finish line at ${fmtClock(plan.f)}${afterBalloons ? ' <span class="swept-warning"> --WARNING you may be swept based on finish time </span>' : ''}</span>
@@ -1357,7 +1363,7 @@ function groupReachability(input) {
       $(id).addEventListener('change', () => renderRaceDay(raceDayPlan));
     }
 
-    for (const id of ['goal', 'corral', 'fixed-start', 'band', 'offset', 'smax', 'dist']) {
+    for (const id of ['goal', 'corral', 'fixed-start', 'band', 'smax', 'dist']) {
       $(id).addEventListener('input', scheduleCompute);
       $(id).addEventListener('change', scheduleCompute);
     }
@@ -1398,33 +1404,12 @@ function groupReachability(input) {
       state.pacers.push({ chip: 180, corral: 'A', start: 0.5 });
       renderPacerTable(); scheduleCompute();
     });
-    $('rederive').addEventListener('click', () => {
-      const offset = (parseFloat($('offset').value) || 30) / 60;
-      const byCorral = {};
-      for (const p of state.pacers) (byCorral[p.corral] = byCorral[p.corral] || []).push(p);
-      for (const [c, list] of Object.entries(byCorral)) {
-        list.sort((a, b) => a.chip - b.chip);
-        const cs = state.corralStarts[c];
-        if (cs == null) continue;
-        const nextIdx = CORRALS.indexOf(c);
-        const last = nextIdx >= CORRALS.length - 1;
-        const next = last ? null : state.corralStarts[CORRALS[nextIdx + 1]];
-        list.forEach((p, i) => {
-          if (i === 0) p.start = cs + offset;
-          // last corral: no next corral — the trailing group goes 7 min after the
-          // corral opens (5:58 for G in the default data)
-          else if (last) p.start = cs + 7;
-          else p.start = (cs + next) / 2;
-        });
-      }
-      renderPacerTable(); scheduleCompute();
-    });
     $('reset').addEventListener('click', () => {
       state.corralStarts = { ...DEFAULT_CORRAL_STARTS };
       state.pacers = DEFAULT_PACERS.map(p => ({ ...p }));
       state.pinned = [];
       $('goal').value = '2:30'; $('corral').value = 'C'; $('fixed-start').value = '';
-      $('band').value = '1'; $('offset').value = '30';
+      $('band').value = '1';
       $('smax').value = '5:58'; $('dist').value = '13.1094';
       renderCorralStarts(); renderPacerTable(); scheduleCompute();
     });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pacer Relay Planner </title>
+<title>Half Marathon Pacer Relay Planner </title>
 <meta name="description" content="Maximize your time with pace groups even when you can't start in their corral. Enter your goal time and corral, get a step-by-step pacing plan.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -185,10 +185,11 @@ table.data td.rm { width: 2.2rem; text-align: center; }
 .btn.primary:hover { background: #1c46a0; }
 .btn.small { padding: 0.25rem 0.6rem; font-size: var(--text-xs); }
 
-footer.caveats { color: var(--ink); font-size: var(--text-base); border-top: 1px solid var(--border); padding-top: 1.2rem; }
-footer.caveats ul { margin: 0.5rem 0 0 1.1rem; }
-footer.caveats li { margin-bottom: 0.3rem; max-width: 75ch; }
-footer.caveats h3.how { color: var(--ink); }
+.caveats { color: var(--ink); font-size: var(--text-base); }
+footer.caveats { border-top: 1px solid var(--border); padding-top: 1.2rem; }
+.caveats ul { margin: 0.5rem 0 0 1.1rem; }
+.caveats li { margin-bottom: 0.3rem; max-width: 75ch; }
+.caveats h3.how { color: var(--ink); }
 h3.how { font-size: var(--text-lg); margin: 0.6rem 0 0.5rem; }
 .how p { color: var(--muted); font-size: var(--text-sm); margin-bottom: 0.5rem; }
 @media (max-width: 560px) {
@@ -208,12 +209,13 @@ ol.steps > li.run-walk-note::before { display: none; }
 <body>
 <div class="wrap">
   <header class="masthead">
-    <div class="eyebrow"><span class="spark">✦</span> half marathon</div>
-    <h1>Pacer Relay Planner </h1>
+    <div class="eyebrow"><span class="spark">✦</span> half marathon - Jan 9, 2027</div>
+    <h1>Half Marathon Pacer Relay Planner </h1>
     <p class="tagline">Can't start in the same corral as your pace group? Make a plan that
       maximizes your time with the pacers while still hitting your goal time! Catch a group,
       cruise with them, and (if needed) finish strong on your own.</p>
     <p style="margin-top: 0.8rem"><a href="race-day.html">Click here for the Race-Day fine tuning page. GOOD LUCK!!</a></p>
+    <p style="margin-top: 0.3rem"><a href="full-marathon.html">Click here for the FULL Marathon planner.</a></p>
   </header>
 
   <section class="card" aria-label="Your race">
@@ -229,9 +231,9 @@ ol.steps > li.run-walk-note::before { display: none; }
         </select>
         <span class="hint" id="corral-hint"></span>
       </label>
-      <label class="field">Start time (optional)
-        <input type="text" id="fixed-start" placeholder="5:15 (optional)" inputmode="numeric">
-        <span class="hint">Blank = pick optimal start time</span>
+      <label class="field">Pace band (± min/mi)
+        <input type="text" id="band" value="1">
+        <span class="hint">Allowed difference from your goal pace</span>
       </label>
     </div>
   </section>
@@ -240,17 +242,10 @@ ol.steps > li.run-walk-note::before { display: none; }
 
   <section id="results" aria-live="polite"></section>
 
-  <details class="assumptions" id="assumptions">
+  <details class="assumptions" id="assumptions" hidden>
     <summary>Race data & assumptions (modifiable)</summary>
     <div class="card">
       <div class="mini-grid">
-        <label class="field">Pace band (± min/mi)
-          <input type="text" id="band" value="1">
-        </label>
-        <label class="field">First pacer offset (sec)
-          <input type="text" id="offset" value="30">
-          <span class="hint">Pacers cross the start this long after their corral opens</span>
-        </label>
         <label class="field">Latest start (clock)
           <input type="text" id="smax" value="5:58">
           <span class="hint">Last pacer start — you can hang back until then</span>
@@ -268,30 +263,33 @@ ol.steps > li.run-walk-note::before { display: none; }
       </table>
       <div class="btn-row">
         <button class="btn small" id="add-pacer">+ Add pace group</button>
-        <button class="btn small" id="rederive">Re-derive pacer starts from corrals</button>
-        <button class="btn small" id="reset">Reset to Wine & Dine defaults</button>
+        <button class="btn small" id="reset">Reset to Marathon Weekend half marathon defaults</button>
       </div>
     </div>
   </details>
 
-  <footer class="caveats">
+  <section aria-label="Recent updates" style="margin-top: 1.25rem" class="caveats">
     <h3 class="how">How it works</h3>
     <p>Each pace group is modeled as running a perfectly even split from the moment it crosses the start
-      line. Given your corral-based or manually input start time,  we find which groups are catchable,
+      line. Given your corral-based start time, we find which groups are catchable,
       where to join and leave each one, and your pace between them. The suggested plan maximizes time spent with
       pacers subject to your goal time and how much you're able to vary your pace from the average goal pace (the "±band pace range.")</p>
     <ul>
-      <li>Corral start times and pacer crossings are estimates based on the 2026 Wine & Dine half.</li>
-      <li>"Paced" time means staying within sight of the group's sign.<\</li>
+      <li>Corral start times and pacer crossings are estimates for the race organizer from before race day. You can enter data during your race into the race-day tool to fine tune your plan for more precision.</li>
+      <li>"Paced" time means staying within sight of the group's sign.</li>
       <li>A plan is a guide, not a guarantee.</li>
     </ul>
   </footer>
 
-  <section aria-label="Recent updates" style="margin-top: 1.25rem">
-    <h3 class="how">V1.0 Recent updates -- Dec 8</h3>
-    <ul style="margin-left: 24px; list-style-type: disc;">
+  <section aria-label="Recent updates" style="margin-top: 1.25rem" class="caveats">
+    <h3 class="how">V1.2 Recent updates -- Dec 8</h3>
+    <ul>
       <li>New race day page to precisely figure out when to run away from pacers based on when you catch them</li>
       <li>Clean up some words and figure formatting</li>
+      <li>Remove custom start time, modifiable corral start times, modifiable pacers in corrals</li>
+      <li>Warnings that you may not make course cutoffs give runners starting in earlier corrals more time</li>
+      <li>Add 2027 Full marathon weekend page and race day planner!</li>
+      <li>Base pace groups and corral start times on projections for Marathon Weekend 2027</li>
     </ul>
   </section>
 
@@ -767,22 +765,21 @@ function groupReachability(input) {
 (function () {
   'use strict';
 
-  const CORRALS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
-  const DEFAULT_CORRAL_STARTS = { A: 0, B: 3, C: 9, D: 15, E: 27, F: 39, G: 51 }; // minutes after 5:00
+  const DEFAULT_CORRAL_STARTS = { A: 0, B: 3, C: 9, D: 15, E: 25, F: 37, G: 49 }; // minutes after 5:00
+  const CORRALS = Object.keys(DEFAULT_CORRAL_STARTS);
+  const SWEEP_CUTOFF_MINUTES = 270; // 9:30 AM, minutes after 5:00 AM.
   const DEFAULT_PACERS = [
-    { chip: 105, corral: 'A', start: 0.5 },
-    { chip: 120, corral: 'A', start: 1.5 },
-    { chip: 130, corral: 'B', start: 3.5 },
-    { chip: 135, corral: 'B', start: 6.0 },
-    { chip: 140, corral: 'C', start: 9.5 },
-    { chip: 150, corral: 'D', start: 15.5 },
-    { chip: 160, corral: 'D', start: 21.0 },
-    { chip: 170, corral: 'E', start: 27.5 },
-    { chip: 180, corral: 'E', start: 33.0 },
-    { chip: 180, corral: 'F', start: 39.5 },
-    { chip: 190, corral: 'F', start: 45.0 },
-    { chip: 200, corral: 'G', start: 51.5 },
-    { chip: 210, corral: 'G', start: 58.0 },
+    { chip: 90, corral: 'A', start: 0.0 },
+    { chip: 105, corral: 'A', start: 1.5 },
+    { chip: 120, corral: 'B', start: 3.0 },
+    { chip: 135, corral: 'C', start: 9.0 },
+    { chip: 150, corral: 'D', start: 15.0 },
+    { chip: 160, corral: 'E', start: 25.0 },
+    { chip: 170, corral: 'F', start: 37.0 },
+    { chip: 180, corral: 'F', start: 43.0 },
+    { chip: 190, corral: 'G', start: 49.0 },
+    { chip: 200, corral: 'G', start: 52.0 },
+    { chip: 210, corral: 'G', start: 55.0 },
   ];
 
   // ---------- state ----------
@@ -871,7 +868,7 @@ function groupReachability(input) {
 
   // ---------- persistence ----------
   // Settings are in-memory (sandboxed preview iframes block web storage);
-  // the tool re-initializes from the Wine & Dine defaults on each visit.
+  // the tool re-initializes from the Marathon Weekend half marathon defaults on each visit.
 
   // ---------- assumptions panel ----------
   function renderCorralStarts() {
@@ -923,30 +920,20 @@ function groupReachability(input) {
     const cs = state.corralStarts[corral];
     $('corral-hint').textContent = `Corral ${corral} opens ${fmtClockShort(cs)}`;
 
-    if (T == null || T < 60 || T > 420) {
-      $('notices').innerHTML = `<div class="notice warn">Enter a goal finish time between 1:00 and 7:00 (for example 2:30).</div>`;
+    if (T == null || T < 60) {
+      $('notices').innerHTML = `<div class="notice warn">Enter a goal finish time of at least 1:00 (for example 2:30).</div>`;
+      results.innerHTML = '';
+      return;
+    }
+    const maxGoalTime = SWEEP_CUTOFF_MINUTES - cs - 1 / 60;
+    if (T > maxGoalTime) {
+      $('notices').innerHTML = `<div class="notice warn">For corral ${corral}, your goal must be no more than ${fmtDur(maxGoalTime)} to finish before the course cutoff at ${fmtClock(SWEEP_CUTOFF_MINUTES)}.</div>`;
       results.innerHTML = '';
       return;
     }
     const band = Math.min(3, Math.max(0.05, parseFloat($('band').value) || 1));
-    let smax = parseClock($('smax').value) ?? 58;
-    let fixedStart = parseClock($('fixed-start').value);
-    if ($('fixed-start').value.trim() !== '' && fixedStart == null) {
-      notices.push({ cls: 'warn', msg: 'Couldn\'t read your fixed start time — using 5:00 AM. Format like 5:15.' });
-      fixedStart = 0;
-    }
-    let cstart = cs;
-    if (fixedStart != null) {
-      if (fixedStart < cs - 1e-9) {
-        notices.push({ cls: 'warn', msg: `You can't start before corral ${corral} opens (${fmtClock(cs)}) — using your corral start.` });
-        fixedStart = cs;
-      } else if (fixedStart > smax + 1e-9) {
-        notices.push({ cls: 'warn', msg: `Your fixed start is after the latest allowed (${fmtClock(smax)}) — using ${fmtClock(smax)}.` });
-        fixedStart = smax;
-      }
-      cstart = fixedStart;
-      smax = fixedStart; // pin the start exactly
-    }
+    const smax = Math.min(parseClock($('smax').value) ?? 58, SWEEP_CUTOFF_MINUTES - T - 1 / 60);
+    const cstart = cs;
 
     const pacers = readPacers().filter(p => p.chip >= 30 && p.chip <= 600 && p.start != null && isFinite(p.start));
     const pins = state.pinned.slice();
@@ -969,7 +956,6 @@ function groupReachability(input) {
     } else {
       const s = cstart;
       plan = { segs: [{ type: 'solo', from: 0, to: D, tFrom: s, tTo: s + T }], s, f: s + T, paced: 0, chip: T };
-      if (fixedStart != null) plan.segs[0] = { type: 'solo', from: 0, to: D, tFrom: fixedStart, tTo: fixedStart + T };
       if (elig.length === 0) {
         const sorted = pacers.map(p => ({ p, d: Math.abs(p.pace - goalPace) })).sort((a, b) => a.d - b.d);
         const near = sorted.slice(0, 2).map(x => `${x.p.label} (needs ±${fmtPace(x.d)}/mi)`).join(' or ');
@@ -1004,7 +990,7 @@ function groupReachability(input) {
     for (const c of CORRALS) if (state.corralStarts[c] <= plan.s + 1e-9) launchCorral = c;
 
     const waitMin = plan.s - cs;
-    if (res.best && fixedStart == null && waitMin > 15) {
+    if (res.best && waitMin > 15) {
       notices.push({ cls: 'info', msg: `Your plan has you crossing the start ${Math.round(waitMin)} minutes after your corral opens — hang back in your corral, or join a later corral (probably corral ${launchCorral}).` });
     }
 
@@ -1084,7 +1070,7 @@ function groupReachability(input) {
       }
     }
 
-    const afterBalloons = Math.round(plan.f*60) > 270*60; // True if you may get swept! 270 = minutes after 5AM. Change for other races.
+    const afterBalloons = Math.round(plan.f * 60) > SWEEP_CUTOFF_MINUTES * 60;
 
     const chipBuf = T - plan.chip;
     items.push(`<li><span class="t">Cross the finish line at ${fmtClock(plan.f)}${afterBalloons ? ' <span class="swept-warning"> --WARNING you may be swept based on finish time </span>' : ''}</span>
@@ -1186,7 +1172,7 @@ function groupReachability(input) {
 
   // ---------- events ----------
   function bindEvents() {
-    for (const id of ['goal', 'corral', 'fixed-start', 'band', 'offset', 'smax', 'dist']) {
+    for (const id of ['goal', 'corral', 'band', 'smax', 'dist']) {
       $(id).addEventListener('input', scheduleCompute);
       $(id).addEventListener('change', scheduleCompute);
     }
@@ -1227,33 +1213,12 @@ function groupReachability(input) {
       state.pacers.push({ chip: 180, corral: 'A', start: 0.5 });
       renderPacerTable(); scheduleCompute();
     });
-    $('rederive').addEventListener('click', () => {
-      const offset = (parseFloat($('offset').value) || 30) / 60;
-      const byCorral = {};
-      for (const p of state.pacers) (byCorral[p.corral] = byCorral[p.corral] || []).push(p);
-      for (const [c, list] of Object.entries(byCorral)) {
-        list.sort((a, b) => a.chip - b.chip);
-        const cs = state.corralStarts[c];
-        if (cs == null) continue;
-        const nextIdx = CORRALS.indexOf(c);
-        const last = nextIdx >= CORRALS.length - 1;
-        const next = last ? null : state.corralStarts[CORRALS[nextIdx + 1]];
-        list.forEach((p, i) => {
-          if (i === 0) p.start = cs + offset;
-          // last corral: no next corral — the trailing group goes 7 min after the
-          // corral opens (5:58 for G in the default data)
-          else if (last) p.start = cs + 7;
-          else p.start = (cs + next) / 2;
-        });
-      }
-      renderPacerTable(); scheduleCompute();
-    });
     $('reset').addEventListener('click', () => {
       state.corralStarts = { ...DEFAULT_CORRAL_STARTS };
       state.pacers = DEFAULT_PACERS.map(p => ({ ...p }));
       state.pinned = [];
-      $('goal').value = '2:30'; $('corral').value = 'C'; $('fixed-start').value = '';
-      $('band').value = '1'; $('offset').value = '30';
+      $('goal').value = '2:30'; $('corral').value = 'C';
+      $('band').value = '1';
       $('smax').value = '5:58'; $('dist').value = '13.1094';
       renderCorralStarts(); renderPacerTable(); scheduleCompute();
     });
