@@ -787,7 +787,7 @@ function groupReachability(input) {
   const DEFAULT_CORRAL_STARTS = { A: 0, B: 3, C: 9, D: 15, E: 27, F: 39, G: 48 }; // minutes after 4:30
   const CORRALS = Object.keys(DEFAULT_CORRAL_STARTS);
   const SWEEP_CUTOFF_PACE = 16; // Minutes per mile after the latest permitted start.
-  // Starter values only; replace with the event's official 15 pace groups.
+  // Taken from full marathon digital expo 12/9/26.
   const DEFAULT_PACERS = [
     { chip: 210, corral: 'A', start: 0.0 },
     { chip: 225, corral: 'A', start: 1.5 },
@@ -1058,7 +1058,7 @@ function groupReachability(input) {
 
     const waitMin = plan.s - cs;
     if (res.best && fixedStart == null && waitMin > 15) {
-      notices.push({ cls: 'info', msg: `Your plan has you crossing the start ${Math.round(waitMin)} minutes after your corral opens — hang back in your corral, or join a later corral (probably corral ${launchCorral}).` });
+      notices.push({ cls: 'info', msg: `Your plan has you crossing the start ${Math.round(waitMin)} minutes after your corral opens. Hang back in your corral, or for large gaps consider joining a later corral (probably corral ${launchCorral}).` });
     }
 
     $('notices').innerHTML = notices.map(n => `<div class="notice ${n.cls}">${esc(n.msg)}</div>`).join('');
