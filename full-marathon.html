@@ -233,7 +233,7 @@ ol.steps > li.run-walk-note::before { display: none; }
         <span class="hint" id="corral-hint"></span>
       </label>
       <label class="field">Pace band (± min/mi)
-        <input type="text" id="band" value="1">
+        <input type="text" id="band" value="1" placeholder="1.1 or 1:06">
         <span class="hint">Allowed difference from your goal pace</span>
       </label>
     </div>
@@ -760,6 +760,18 @@ function groupReachability(input) {
   }
   return out;
 }
+
+function parsePaceBand(str) {
+  const value = String(str || '').trim();
+  if (!value) return null;
+  if (value.includes(':')) {
+    const match = value.match(/^(\d+):(\d{1,2})$/);
+    if (!match || Number(match[2]) > 59) return null;
+    return Number(match[1]) + Number(match[2]) / 60;
+  }
+  const decimal = Number(value);
+  return Number.isFinite(decimal) ? decimal : null;
+}
 </script>
 <script>
 /* Pacer Relay Planner — UI layer. Requires lp.js + plan.js code above. */
@@ -769,6 +781,8 @@ function groupReachability(input) {
   const DEFAULT_CORRAL_STARTS = { A: 0, B: 3, C: 9, D: 15, E: 27, F: 39, G: 48 }; // minutes after 4:30
   const CORRALS = Object.keys(DEFAULT_CORRAL_STARTS);
   const SWEEP_CUTOFF_PACE = 16; // Minutes per mile after the latest permitted start.
+  const SHORT_PACER_TIME_MINUTES = 25;
+  const PACE_BAND_PREVIEW_INCREMENT = 10 / 60;
   // Taken from full marathon digital expo 12/9/26.
   const DEFAULT_PACERS = [
     { chip: 210, corral: 'A', start: 0.0 },
@@ -939,7 +953,8 @@ function groupReachability(input) {
       results.innerHTML = '';
       return;
     }
-    const band = Math.min(3, Math.max(0.05, parseFloat($('band').value) || 1));
+    const enteredBand = parsePaceBand($('band').value);
+    const band = Math.min(3, Math.max(0.05, enteredBand || 1));
     const smax = Math.min(latestStart, sweepCutoff - T - 1 / 60);
     const cstart = cs;
 
@@ -972,6 +987,25 @@ function groupReachability(input) {
         notices.push({ cls: 'warn', msg: `The ${elig.map(p => p.label).join(', ')} group${elig.length > 1 ? 's' : ''} fit${elig.length > 1 ? '' : 's'} your pace band, but none can be caught in time from corral ${corral} with a ${fmtDur(T)} goal. Here's a solo plan at goal pace.` });
       }
     }
+    if (elig.length && plan.paced > 1e-6 && plan.paced < SHORT_PACER_TIME_MINUTES) {
+      const expandedBand = Math.min(3, band + PACE_BAND_PREVIEW_INCREMENT);
+      if (expandedBand > band + 1e-9) {
+        const expandedInput = { ...baseInput, band: expandedBand };
+        const expandedRes = solveBestPlan({ ...expandedInput, pinnedLabels: pins });
+        const expandedUnconstrained = pins.length ? solveBestPlan(expandedInput) : null;
+        const expandedBest = expandedRes.best ||
+          (expandedUnconstrained && expandedUnconstrained.best);
+        const expandedPaced = expandedBest ? expandedBest.paced : 0;
+        const bandIncrease = fmtPace(expandedBand - band);
+        const expandedText = expandedPaced > plan.paced + 0.5
+          ? `Widening your pace band by ${bandIncrease}/mi could let you spend up to ${fmtDur(expandedPaced)} with pacers (an increase of ${fmtDur(expandedPaced - plan.paced)}).`
+          : `Even widening your pace band by ${bandIncrease}/mi would allow only ${fmtDur(expandedPaced)} with pacers.`;
+        notices.push({
+          cls: 'warn',
+          msg: `This plan has you with the pacers for only ${fmtDur(plan.paced)}. ${expandedText} If that wider pace range doesn't feel right, consider running on your own.`,
+        });
+      }
+    }
     if (pins.length && !res.best) {
       const ineligPins = pins.filter(l => !res.elig.some(p => p.label === l));
       if (ineligPins.length) {
@@ -994,12 +1028,33 @@ function groupReachability(input) {
     if (res.best && res.issues.length) {
       notices.push({ cls: 'warn', msg: 'Warning: the computed plan failed internal verification — please double-check it: ' + res.issues.join('; ') });
     }
+    const plannedStartSecond = Math.round(plan.s * 60);
+    const currentCorralStartSecond = Math.round(cs * 60);
     let launchCorral = corral;
-    for (const c of CORRALS) if (state.corralStarts[c] <= plan.s + 1e-9) launchCorral = c;
+    let launchCorralStartSecond = currentCorralStartSecond;
+    let laterCorralLaunching = false;
+    for (const c of CORRALS) {
+      const corralStartSecond = Math.round(state.corralStarts[c] * 60);
+      if (corralStartSecond <= plannedStartSecond &&
+          corralStartSecond >= launchCorralStartSecond) {
+        launchCorral = c;
+        launchCorralStartSecond = corralStartSecond;
+      }
+      if (corralStartSecond > currentCorralStartSecond &&
+          corralStartSecond === plannedStartSecond) {
+        laterCorralLaunching = true;
+      }
+    }
 
     const waitMin = plan.s - cs;
-    if (res.best && waitMin > 15) {
-      notices.push({ cls: 'info', msg: `Your plan has you crossing the start ${Math.round(waitMin)} minutes after your corral opens — hang back in your corral, or join a later corral (probably corral ${launchCorral}).` });
+    if (res.best && (waitMin > 15 || laterCorralLaunching)) {
+      const startAdvice = laterCorralLaunching
+        ? `Corral ${launchCorral} will be launching then; consider joining that corral.`
+        : `Hang back in your corral, or join a later corral (probably corral ${launchCorral}).`;
+      notices.push({
+        cls: laterCorralLaunching ? 'warn' : 'info',
+        msg: `Your plan has you crossing the start ${Math.round(waitMin)} minutes after your corral opens. ${startAdvice}`,
+      });
     }
 
     $('notices').innerHTML = notices.map(n => `<div class="notice ${n.cls}">${esc(n.msg)}</div>`).join('');

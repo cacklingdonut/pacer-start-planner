@@ -184,6 +184,18 @@ const races = [
     ],
   },
 ];
+
+for (const race of races) {
+  const planner = loadPlanner(race.plannerPath);
+  test(`${race.name} pace-band input formats`, () => {
+    assert.equal(planner.parsePaceBand('1.1'), 1.1);
+    assert.equal(planner.parsePaceBand('1:06'), 1.1);
+    assert.equal(planner.parsePaceBand('0:30'), 0.5);
+    assert.equal(planner.parsePaceBand('1:60'), null);
+    assert.equal(planner.parsePaceBand('invalid'), null);
+  });
+}
+
 const band = 1.1;
 
 for (const race of races) {
