@@ -1,0 +1,35 @@
+Pacer relay Changelog
+
+V1.4 -- Dec 15
+    <li>Warn users if their plan would have them with the pacer for not very long. Suggest expansion of pace band if it'd help.</li>
+    <li>Pace band can now be entered in decimal minutes or MM:SS format</li>    
+    <li>update default plan requests to better display a useful plan</li>
+
+V1.3 Recent updates -- Dec 12
+
+    Reword corral suggestion if plan has you start late to probably line up with the later corral instead of ducking ropes in the chute.
+    Add links to race day planners in the "how it works" section.
+    (Back end) add testing suite!
+    Change title to "Catch-A-Pacer"
+
+V1.2 Recent updates -- Dec 8
+
+    New race day page to precisely figure out when to run away from pacers based on when you catch them
+    Clean up some words and figure formatting
+    Remove custom start time, modifiable corral start times, modifiable pacers in corrals
+    Warnings that you may not make course cutoffs give runners starting in earlier corrals more time
+    Add 2027 Full marathon weekend page and race day planner!
+    Base pace groups and corral start times on projections for Marathon Weekend 2027
+
+Nov 8
+    <li>Warn runners at risk of being swept (based on finish time)</li>
+    <li>Suggest a particular starting corral to drop back to if appropriate</li>
+    <li>Suggest 5 & 6 min run intervals for segments faster than 7:45 min/mile</li>
+    <li>Suggest a starting corral to drop back to if appropriate</li>
+
+Prior
+    Add run / walk ratio recs!
+    Change default corral to F
+    Reword "how it works" section
+    Default check "finish exactly at goal" box
+
