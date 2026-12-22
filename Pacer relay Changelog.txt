@@ -1,9 +1,15 @@
 Pacer relay Changelog
 
+V1.5 -- Dec 22
+    <li>made the "doesn't look like you'll make it" message in race day tool slightly more human.</li>
+    <li>ignore outputs of the test suite... maybe upload examples one time later.</li>
+
+
 V1.4 -- Dec 15
     <li>Warn users if their plan would have them with the pacer for not very long. Suggest expansion of pace band if it'd help.</li>
     <li>Pace band can now be entered in decimal minutes or MM:SS format</li>    
     <li>update default plan requests to better display a useful plan</li>
+    <li>Fix rounding issue where a plan to start 5 seconds before F was given as "start in E" (see #12)</li>
 
 V1.3 Recent updates -- Dec 12
 
