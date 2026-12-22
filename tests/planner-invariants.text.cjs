@@ -3,13 +3,22 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const test = require('node:test');
+const { after, test } = require('node:test');
 const vm = require('node:vm');
 
 const plannerPaths = {
   half: path.join(__dirname, '..', 'index.html'),
   marathon: path.join(__dirname, '..', 'full-marathon.html'),
 };
+const simulatedRunners = [];
+const simulatedRunnersPath = path.join(__dirname, '..', 'simulated_runners.csv');
+const simulatedRunnerColumns = [
+  'Race', 'Corral', 'target', 'pace band',
+  'pace 1', 'dist1', 'with_pacer1',
+  'pace2', 'dist2', 'with_pacer2',
+  'pace3', 'dist3', 'with_pacer3',
+  'paced %', 'chip finish', 'clock finish',
+];
 
 function loadPlanner(plannerPath) {
   const html = fs.readFileSync(plannerPath, 'utf8');
@@ -124,9 +133,14 @@ function describePlan(plan, distance) {
 }
 
 function formatChipTime(minutes) {
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
-  return `${hours}:${String(remainingMinutes).padStart(2, '0')}`;
+  const totalSeconds = Math.round(minutes * 60);
+  const hours = Math.floor(totalSeconds / 3600);
+  const remainingMinutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const formattedMinutes = String(remainingMinutes).padStart(2, '0');
+  return seconds === 0
+    ? `${hours}:${formattedMinutes}`
+    : `${hours}:${formattedMinutes}:${String(seconds).padStart(2, '0')}`;
 }
 
 function formatAveragePace(minutesPerMile) {
@@ -135,6 +149,88 @@ function formatAveragePace(minutesPerMile) {
   const seconds = totalSeconds % 60;
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
+
+function formatPace(minutesPerMile) {
+  return `${formatAveragePace(minutesPerMile)}/mi`;
+}
+
+function formatClockTime(minutesAfterStart, raceStartMinutes) {
+  const totalSeconds = Math.round((minutesAfterStart + raceStartMinutes) * 60);
+  const secondsInDay = 24 * 60 * 60;
+  const normalizedSeconds = ((totalSeconds % secondsInDay) + secondsInDay) % secondsInDay;
+  const hour24 = Math.floor(normalizedSeconds / 3600);
+  const minutes = Math.floor((normalizedSeconds % 3600) / 60);
+  const seconds = normalizedSeconds % 60;
+  const hour12 = hour24 % 12 || 12;
+  return `${hour12}:${String(minutes).padStart(2, '0')}:` +
+    `${String(seconds).padStart(2, '0')} ${hour24 < 12 ? 'AM' : 'PM'}`;
+}
+
+function makeSimulatedRunnerRow(race, corral, goalTime, band, plan) {
+  const paceSegments = plan.segs
+    .filter((segment) => segment.to - segment.from > 1e-6)
+    .map((segment) => ({
+      pace: segment.type === 'paced'
+        ? segment.pacer.pace
+        : (segment.tTo - segment.tFrom) / (segment.to - segment.from),
+      distance: segment.to - segment.from,
+      withPacer: segment.type === 'paced',
+    }));
+  assert.ok(paceSegments.length <= 3,
+    `plan has ${paceSegments.length} pace segments; export supports at most three`);
+  const raceStartMinutes = race.name === 'marathon' ? 4 * 60 + 30 : 5 * 60;
+  const paceColumns = [];
+
+  for (let index = 0; index < 3; index++) {
+    const segment = paceSegments[index];
+    paceColumns.push(
+      segment ? formatPace(segment.pace) : 'XX',
+      segment ? segment.distance.toFixed(3) : 'XX',
+      segment ? (segment.withPacer ? 'True' : 'False') : 'False'
+    );
+  }
+
+  const pacedDistance = paceSegments.reduce(
+    (total, segment) => total + (segment.withPacer ? segment.distance : 0),
+    0
+  );
+
+  return [
+    race.name === 'half marathon' ? 'half' : 'marathon',
+    corral,
+    formatChipTime(goalTime),
+    band * 60,
+    ...paceColumns,
+    `${(pacedDistance / race.D * 100).toFixed(1)}%`,
+    formatChipTime(plan.chip),
+    formatClockTime(plan.f, raceStartMinutes),
+  ];
+}
+
+function toCsvRow(values) {
+  return values.map((value) => {
+    const text = String(value);
+    return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  }).join(',');
+}
+
+after(() => {
+  const csv = [
+    toCsvRow(simulatedRunnerColumns),
+    ...simulatedRunners.map(toCsvRow),
+  ].join('\r\n') + '\r\n';
+  fs.writeFileSync(simulatedRunnersPath, `\uFEFF${csv}`, 'utf8');
+});
+
+test('paced tags describe difference from average pace', () => {
+  const planner = loadPlanner(plannerPaths.half);
+  assert.equal(planner.fmtPaceDifference(10, 10),
+    'paced - right at overall goal pace');
+  assert.equal(planner.fmtPaceDifference(9.75, 10),
+    'paced - 0:15 faster than overall goal pace');
+  assert.equal(planner.fmtPaceDifference(10.25, 10),
+    'paced - 0:15 slower than overall goal pace');
+});
 
 const races = [
   {
@@ -196,7 +292,7 @@ for (const race of races) {
   });
 }
 
-const band = 1.1;
+const band = 1.0;
 
 for (const race of races) {
   const planner = loadPlanner(race.plannerPath);
@@ -227,6 +323,7 @@ for (const race of races) {
         (t) => {
           const result = planner.solveBestPlan(input);
           const plan = assertPlanOrNoRideablePacer(result, input, planner);
+          simulatedRunners.push(makeSimulatedRunnerRow(race, corral, goalTime, band, plan));
           t.diagnostic(describePlan(plan, input.D));
         }
       );

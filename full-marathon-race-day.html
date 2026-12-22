@@ -203,6 +203,8 @@ h3.how { font-size: var(--text-lg); margin: 0.6rem 0 0.5rem; }
 ol.steps > li.run-walk-note { padding-top: 0.5rem; }
 .race-day-result { margin-top: 1rem; padding: 0.9rem 1rem; border-radius: 12px; background: var(--primary-soft); color: #1d3f8f; }
 .race-day-result.warn { background: var(--accent-soft); color: #6b4a10; }
+.race-day-result ul { margin: 0.35rem 0 0.75rem 1.25rem; padding-left: 0.25rem; }
+.race-day-result p { margin: 0; }
 ol.steps > li.run-walk-note::before { display: none; }
 .race-day-page section[aria-label="Your race"],
 .race-day-page #notices,
@@ -1148,7 +1150,14 @@ function groupReachability(input) {
     const timeAvailableAfterLeaving = raceDayContext.T - runnerWatch - fastestAllowedPace * remainingDistance;
     if (fastestAllowedPace <= 0 || paceDifference <= 1e-9 || timeAvailableAfterLeaving < -1e-6) {
       output.className = 'race-day-result warn';
-      output.textContent = `Your goal is no longer reachable within your pace band. Even leaving the ${pacerDescription(pacer)} now would require a faster pace than allowed.`;
+      output.innerHTML = `<span>If our math is right, it doesn't look like today is the day you'll hit your time goal.</span>
+        <br><strong>Double check:</strong>
+        <ul>
+          <li>the time on your watch and the pacer's watch are correct above</li>
+          <li>the pace band is as wide as you can go</li>
+          <li>the pacer listed above matches the pacer you're with</li>
+        </ul>
+        <p>If that's right, be proud that you were one of the people who got to the start line today and soak in what you can. We'll be pumped to run with you again next time, marathoner!</p>`;
       return;
     }
 
