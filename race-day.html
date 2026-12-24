@@ -238,7 +238,7 @@ ol.steps > li.run-walk-note::before { display: none; }
       <label class="field">Your corral
         <select id="race-day-corral">
           <option>A</option><option>B</option><option>C</option>
-          <option>D</option><option>E</option><option selected>F</option><option>G</option>
+          <option>D</option><option>E</option><option>F</option><option selected>G</option>
         </select>
       </label>
       <p class="race-day-reminder" id="race-day-reminder" aria-live="polite">Calculating your expected pace-group catch...</p>
@@ -266,7 +266,7 @@ ol.steps > li.run-walk-note::before { display: none; }
       <label class="field">Your corral
         <select id="corral">
           <option>A</option><option>B</option><option>C</option>
-          <option>D</option><option>E</option><option selected>F</option><option>G</option>
+          <option>D</option><option>E</option><option>F</option><option selected>G</option>
         </select>
         <span class="hint" id="corral-hint"></span>
       </label>
@@ -975,7 +975,7 @@ function groupReachability(input) {
       renderRaceDay(null);
       return;
     }
-    const band = 1; // Keep the pre-race catch recommendation at the main page's default band.
+    const band = parsePaceBand($('band').value) ?? 1;
     let smax = parseClock($('smax').value) ?? 58;
     let fixedStart = parseClock($('fixed-start').value);
     if ($('fixed-start').value.trim() !== '' && fixedStart == null) {
@@ -1191,9 +1191,14 @@ function groupReachability(input) {
     }
 
     const group = pacerDescription(firstPaced.pacer);
+    const initialSolo = plan.segs.find(segment =>
+      segment.type === 'solo' && segment.from <= 1e-6 && segment.to > segment.from + 1e-6);
+    const catchLead = initialSolo && firstPaced.from > 1e-6
+      ? `After running on your own at ${fmtPace((initialSolo.tTo - initialSolo.tFrom) / (initialSolo.to - initialSolo.from))}/mi, expect`
+      : 'Expect';
     reminder.textContent = firstPaced.from <= 1e-6
-      ? `Start with the ${group}. When you catch them, enter both watch readings below.`
-      : `Expect to catch the ${group} around mile ${firstPaced.from.toFixed(2)}. When you catch them, enter both watch readings below.`;
+      ? `Start with the ${group}. Once you've settled in past the start, enter both watch readings below (to sync any difference in when you crossed the start line).`
+      : `${catchLead} to catch the ${group} around mile ${firstPaced.from.toFixed(2)}. When you catch them, enter both watch readings below.`;
   }
 
   // ---------- render ----------

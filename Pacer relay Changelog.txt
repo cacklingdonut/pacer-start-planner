@@ -1,5 +1,9 @@
 Pacer relay Changelog
 
+V1.6 -- Dec 24, post meeting
+    <li>Main planner pace default is now 1:00 instead of "1"</li>
+    <li>Change default goal time and corrals in day of planners to show off tool better</li>
+    <li>Fix bug where race day planners didn't consider the user inputted pace band in figuring out which pacer to run with</li>
 V1.5 -- Dec 22
     <li>made the "doesn't look like you'll make it" message in race day tool slightly more human.</li>
     <li>ignore outputs of the test suite... maybe upload examples one time later.</li>
