@@ -39,6 +39,67 @@ function loadPlanner(plannerPath) {
   return context;
 }
 
+function loadRaceDayPage(pagePath = path.join(__dirname, '..', 'race-day.html'), inputDefaults = {}) {
+  const html = fs.readFileSync(pagePath, 'utf8');
+  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+    .map((match) => match[1]);
+  const solverScripts = scripts.filter((source) =>
+    source.includes('function solveMax') || source.includes('function solveBestPlan'));
+  const uiScript = scripts.find((source) => source.includes('Pacer Relay Planner — UI layer'));
+  assert.ok(solverScripts.some((source) => source.includes('function solveMax')),
+    'could not find the race-day simplex solver script');
+  assert.ok(solverScripts.some((source) => source.includes('function solveBestPlan')),
+    'could not find the race-day planner solver script');
+  assert.ok(uiScript, 'could not find the race-day planner script');
+
+  const elements = new Map();
+  const getElement = (id) => {
+    if (!elements.has(id)) {
+      const tbody = { innerHTML: '' };
+      elements.set(id, {
+        value: '',
+        innerHTML: '',
+        textContent: '',
+        className: '',
+        listeners: {},
+        addEventListener(event, listener) {
+          this.listeners[event] = listener;
+        },
+        querySelector(selector) {
+          assert.equal(selector, 'tbody');
+          return tbody;
+        },
+      });
+    }
+    return elements.get(id);
+  };
+  const context = vm.createContext({
+    document: { getElementById: getElement },
+    setTimeout(callback) {
+      callback();
+      return 1;
+    },
+    clearTimeout() {},
+  });
+  for (const [id, value] of Object.entries({
+    goal: '2:50',
+    corral: 'F',
+    band: '1',
+    'fixed-start': '',
+    smax: '5:58',
+    dist: '13.1094',
+    'race-day-goal': '2:50',
+    'race-day-corral': 'F',
+    'race-day-band': '1:00',
+    ...inputDefaults,
+  })) {
+    getElement(id).value = value;
+  }
+  for (const script of solverScripts) vm.runInContext(script, context);
+  vm.runInContext(uiScript, context);
+  return elements;
+}
+
 function assertPlanInvariants(plan, input) {
   const tolerance = 1e-5;
 
@@ -230,6 +291,63 @@ test('paced tags describe difference from average pace', () => {
     'paced - 0:15 faster than overall goal pace');
   assert.equal(planner.fmtPaceDifference(10.25, 10),
     'paced - 0:15 slower than overall goal pace');
+});
+
+test('race-day recommendation uses the entered pace band', () => {
+  const elements = loadRaceDayPage();
+  elements.get('race-day-goal').value = '2:30';
+  elements.get('race-day-corral').value = 'F';
+  elements.get('race-day-band').value = '1.5';
+  elements.get('race-day-band').listeners.input();
+
+  assert.match(elements.get('race-day-reminder').textContent,
+    /^After running on your own at \d+:\d\d\/mi, expect to catch the 2:40 pacers/);
+  assert.match(elements.get('race-day-reminder').textContent, /mile 5\.30/);
+});
+
+test('full-marathon race-day reminder includes the initial solo pace', () => {
+  const elements = loadRaceDayPage(
+    path.join(__dirname, '..', 'full-marathon-race-day.html'),
+    {
+      goal: '5:00',
+      corral: 'F',
+      smax: '5:24',
+      dist: '26.2188',
+      'race-day-goal': '5:00',
+      'race-day-corral': 'F',
+      'race-day-band': '1:00',
+    }
+  );
+  elements.get('race-day-band').listeners.input();
+
+  assert.match(elements.get('race-day-reminder').textContent,
+    /^After running on your own at 10:27\/mi, expect to catch the 5:15 pacers from D group around mile 11\.77/);
+});
+
+test('full-marathon race-day recommendation uses the entered pace band', () => {
+  const elements = loadRaceDayPage(
+    path.join(__dirname, '..', 'full-marathon-race-day.html'),
+    {
+      goal: '5:40',
+      corral: 'G',
+      smax: '5:24',
+      dist: '26.2188',
+      'race-day-goal': '5:40',
+      'race-day-corral': 'G',
+      'race-day-band': '1.5',
+    }
+  );
+  const paceBandInput = elements.get('race-day-band');
+  paceBandInput.value = '1:00';
+  paceBandInput.listeners.input();
+  const narrowBandReminder = elements.get('race-day-reminder').textContent;
+  paceBandInput.value = '1.5';
+  paceBandInput.listeners.input();
+
+  assert.ok(elements.get('race-day-reminder'),
+    elements.get('race-day-result').textContent);
+  assert.notEqual(elements.get('race-day-reminder').textContent, narrowBandReminder);
+  assert.match(elements.get('race-day-reminder').textContent, /pacers/);
 });
 
 const races = [

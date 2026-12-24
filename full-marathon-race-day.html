@@ -233,12 +233,12 @@ ol.steps > li.run-walk-note::before { display: none; }
     <h3 class="how" id="race-day-heading">Your race-day details</h3>
     <div class="field-grid" style="margin-top: 1rem">
       <label class="field">Goal finish time (chip)
-        <input type="text" id="race-day-goal" value="5:00" placeholder="5:00" inputmode="numeric">
+        <input type="text" id="race-day-goal" value="5:40" placeholder="5:40" inputmode="numeric">
       </label>
       <label class="field">Your corral
         <select id="race-day-corral">
           <option>A</option><option>B</option><option>C</option>
-          <option>D</option><option>E</option><option selected>F</option><option>G</option>
+          <option>D</option><option>E</option><option>F</option><option selected>G</option>
         </select>
       </label>
       <p class="race-day-reminder" id="race-day-reminder" aria-live="polite">Calculating your expected pace-group catch...</p>
@@ -260,13 +260,13 @@ ol.steps > li.run-walk-note::before { display: none; }
   <section class="card" aria-label="Your race" hidden>
     <div class="field-grid">
       <label class="field">Goal finish time (chip)
-        <input type="text" id="goal" value="5:00" placeholder="5:00" inputmode="numeric">
+        <input type="text" id="goal" value="5:40" placeholder="5:40" inputmode="numeric">
         <span class="hint" id="goal-pace-hint"></span>
       </label>
       <label class="field">Your corral
         <select id="corral">
           <option>A</option><option>B</option><option>C</option>
-          <option>D</option><option>E</option><option selected>F</option><option>G</option>
+          <option>D</option><option>E</option><option>F</option><option selected>G</option>
         </select>
         <span class="hint" id="corral-hint"></span>
       </label>
@@ -971,7 +971,7 @@ function groupReachability(input) {
       renderRaceDay(null);
       return;
     }
-    const band = 1; // Keep the pre-race catch recommendation at the main page's default band.
+    const band = parsePaceBand($('band').value) ?? 1;
     let smax = latestStart;
     let fixedStart = parseClock($('fixed-start').value);
     if ($('fixed-start').value.trim() !== '' && fixedStart == null) {
@@ -1187,9 +1187,14 @@ function groupReachability(input) {
     }
 
     const group = pacerDescription(firstPaced.pacer);
+    const initialSolo = plan.segs.find(segment =>
+      segment.type === 'solo' && segment.from <= 1e-6 && segment.to > segment.from + 1e-6);
+    const catchLead = initialSolo && firstPaced.from > 1e-6
+      ? `After running on your own at ${fmtPace((initialSolo.tTo - initialSolo.tFrom) / (initialSolo.to - initialSolo.from))}/mi, expect`
+      : 'Expect';
     reminder.textContent = firstPaced.from <= 1e-6
       ? `Start with the ${group}. When you catch them, enter both watch readings below.`
-      : `Expect to catch the ${group} around mile ${firstPaced.from.toFixed(2)}. When you catch them, enter both watch readings below.`;
+      : `${catchLead} to catch the ${group} around mile ${firstPaced.from.toFixed(2)}. When you catch them, enter both watch readings below.`;
   }
 
   // ---------- render ----------
@@ -1413,7 +1418,7 @@ function groupReachability(input) {
       state.corralStarts = { ...DEFAULT_CORRAL_STARTS };
       state.pacers = DEFAULT_PACERS.map(p => ({ ...p }));
       state.pinned = [];
-      $('goal').value = '5:00'; $('corral').value = 'C'; $('fixed-start').value = '';
+      $('goal').value = '5:40'; $('corral').value = 'G'; $('fixed-start').value = '';
       $('band').value = '1';
       $('smax').value = '5:24'; $('dist').value = '26.2188';
       renderCorralStarts(); renderPacerTable(); scheduleCompute();
