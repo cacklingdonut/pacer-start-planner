@@ -78,12 +78,18 @@ h1 { font-size: var(--text-xl); font-weight: 600; max-width: 22ch; }
 .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; }
 label.field { display: flex; flex-direction: column; gap: 0.3rem; font-size: var(--text-sm); font-weight: 600; }
 .field .hint { font-weight: 400; color: var(--muted); font-size: var(--text-xs); }
-input[type="text"], input[type="time"], select {
+input[type="text"], input[type="email"], input[type="time"], textarea, select {
   width: 100%; padding: 0.55rem 0.7rem;
   border: 1.5px solid var(--border); border-radius: 10px;
   background: #fff; font-variant-numeric: tabular-nums;
 }
-input[type="text"]:focus, select:focus { border-color: var(--primary); outline: none; }
+input[type="text"]:focus, input[type="email"]:focus, textarea:focus, select:focus { border-color: var(--primary); outline: none; }
+textarea { min-height: 8rem; resize: vertical; }
+textarea::placeholder, input::placeholder { color: var(--faint); }
+.feedback-card { margin: 1.25rem 0 0; }
+.feedback-card h2 { font-size: var(--text-lg); margin-bottom: 1rem; }
+.feedback-card .feedback-message { margin: 1rem 0 0; }
+.feedback-card .btn-row { justify-content: flex-end; margin-top: 0.9rem; }
 .check-row { display: flex; align-items: center; gap: 0.55rem; font-size: var(--text-sm); font-weight: 600; padding-top: 1.55rem; }
 .check-row input { width: 1.05rem; height: 1.05rem; accent-color: var(--primary); }
 .check-row .hint { display: block; font-weight: 400; color: var(--muted); font-size: var(--text-xs); }
@@ -283,7 +289,7 @@ ol.steps > li.run-walk-note::before { display: none; }
   </footer>
 
   <section aria-label="Recent updates" style="margin-top: 1.25rem" class="caveats">
-    <h3 class=""how">V1.6 Recent updates -- Dec 24</h3>
+    <h3 class="how">V1.6 Recent updates -- Dec 24</h3>
     <ul>
       <li>Main planner pace default is now 1:00 instead of "1"</li>
       <li>Change default goal time and corrals in day of planners to show off tool better</li>
@@ -292,6 +298,27 @@ ol.steps > li.run-walk-note::before { display: none; }
 
     </ul>
   </section>
+
+  <form class="card feedback-card" action="https://api.web3forms.com/submit" method="POST">
+    <h2>Send feedback - new</h2>
+    <input type="hidden" name="access_key" value="10c770d4-5af8-4f7b-bde1-47544e5ccb82">
+    <input type="hidden" name="redirect" value="https://cacklingdonut.github.io/pacer-start-planner/thank_you.html">
+    <div class="field-grid">
+      <label class="field" for="feedback-name">Name
+        <input type="text" id="feedback-name" name="name" autocomplete="name" placeholder="Your name" required>
+      </label>
+      <label class="field" for="feedback-email">Email
+        <input type="email" id="feedback-email" name="email" autocomplete="email" placeholder="you@example.com" required>
+      </label>
+    </div>
+    <label class="field feedback-message" for="feedback-message">Feedback
+      <textarea id="feedback-message" name="message" placeholder="This is a new tool. How could it be improved?" required></textarea>
+    </label>
+    <div class="btn-row">
+      <button class="btn primary" type="submit">Send feedback</button>
+    </div>
+  </form>
+
 
 </div>
 
