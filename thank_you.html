@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thank You - Catch-A-Pacer Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=chillax@400,500,600,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf7f1;
+      --surface: #ffffff;
+      --ink: #1f2547;
+      --muted: #5c6380;
+      --border: #e4dfd4;
+      --primary: #2456c4;
+      --accent: #d97b00;
+      --radius: 14px;
+      --shadow-md: 0 4px 14px rgba(31, 37, 71, 0.08);
+      --font-display: 'Chillax', 'Avenir Next', 'Segoe UI', sans-serif;
+      --font-body: 'Plus Jakarta Sans', 'Helvetica Neue', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100dvh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 1.25rem;
+      font-family: var(--font-body);
+      line-height: 1.6;
+      color: var(--ink);
+      background:
+        radial-gradient(1100px 500px at 85% -10%, #fdf3e0 0%, transparent 60%),
+        radial-gradient(900px 500px at -10% 0%, #e9effd 0%, transparent 55%),
+        var(--bg);
+    }
+    main {
+      width: min(42rem, 100%);
+      padding: clamp(1.5rem, 5vw, 2.5rem);
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+    }
+    h1 {
+      margin: 0 0 0.75rem;
+      font-family: var(--font-display);
+      line-height: 1.15;
+    }
+    p {
+      margin: 0 auto 1.5rem;
+      color: var(--muted);
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+    a {
+      display: inline-block;
+      padding: 0.65rem 1rem;
+      border: 1.5px solid var(--primary);
+      border-radius: 10px;
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    a.primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    a:hover { border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- Edit the thank-you heading and message here. -->
+    <h1>Thank you for your feedback!</h1>
+    <p>We appreciate you taking the time to share your thoughts. Our first races with this tool were in January 2027. I hope the tool was useful and can be even better in the future. Best of luck in your race!</p>
+
+    <nav aria-label="Planner links">
+      <a class="primary" href="index.html">Half Marathon Planner</a>
+      <a href="full-marathon.html">Full Marathon Planner</a>
+    </nav>
+  </main>
+</body>
+</html>
