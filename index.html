@@ -277,30 +277,20 @@ ol.steps > li.run-walk-note::before { display: none; }
 
   <section aria-label="Recent updates" style="margin-top: 1.25rem" class="caveats">
     <h3 class="how">How it works</h3>
-    <p>Each pace group is modeled as running a perfectly even split from the moment it crosses the start
-      line. Given your corral-based start time, we find which groups are catchable,
-      where to join and leave each one, and your pace between them. The suggested plan maximizes time spent with
-      pacers subject to your goal time and how much you're able to vary your pace from the average goal pace (the "±band pace range.")</p>
+    <p>Each pace group runs even splits. Given your corral (start time), goal finish time, and acceptable pace band, we find all groups you could conceivably run with.
+      We calculate where you'd join and leave each one, and your pace between them. The suggested plan maximizes time spent with
+      pacers while still hitting your goal time and staying within your pace band.</p>
     <ul>
-      <li>Corral start times and pacer crossings are estimates from the race organizer from before race day. You can enter live data during your race in the <a href="race-day.html"> HM race-day tool</a> for more precision.</li>
-      <li>The wider your pace range, the more you're willing to plan to run faster or slower than your average goal pace. Wider ranges will let you spend more time with pacers, but too wide a range may be sub-optimal race strategy.</li>
+      <li>Your pace band is how much you're willing to go faster or slower than the average pace required to hit your time goal. A wider pace band will let you spend more time with pacers, but too wide a range may be sub-optimal race strategy (ask you to run too quickly for some portions of the race).</li>
+      <li>Corral start times and pacer crossings are estimates from the race organizer from before race day. You can enter live data during your race in the <a href="race-day.html"> HM race-day tool</a>  or <a href="full-marathon-race-day.html"> Full Marathon race-day tool </a>for more precision.</li>
       <li>Suggested run / walk ratios are based on what works best for most people at that particular pace. Pace groups will use these ratios. If a different ratio works better for you, go for it. </li>
     </ul>
   </footer>
 
-  <section aria-label="Recent updates" style="margin-top: 1.25rem" class="caveats">
-    <h3 class="how">V1.6 Recent updates -- Dec 24</h3>
-    <ul>
-      <li>Main planner pace default is now 1:00 instead of "1"</li>
-      <li>Change default goal time and corrals in day of planners to show off tool better</li>
-      <li>Fix bug where race day planners didn't consider the user inputted pace band in figuring out which pacer to run with</li>
-      <li>Race day planners now remind you your planned pace off the starting line if you start alone</li>
 
-    </ul>
-  </section>
 
   <form class="card feedback-card" action="https://api.web3forms.com/submit" method="POST">
-    <h2>Send feedback - new</h2>
+    <h2>Share feedback</h2>
     <input type="hidden" name="access_key" value="10c770d4-5af8-4f7b-bde1-47544e5ccb82">
     <input type="hidden" name="redirect" value="https://cacklingdonut.github.io/pacer-start-planner/thank_you.html">
     <div class="field-grid">
@@ -308,7 +298,7 @@ ol.steps > li.run-walk-note::before { display: none; }
         <input type="text" id="feedback-name" name="name" autocomplete="name" placeholder="Your name" required>
       </label>
       <label class="field" for="feedback-email">Email
-        <input type="email" id="feedback-email" name="email" autocomplete="email" placeholder="you@example.com" required>
+        <input type="email" id="feedback-email" name="email" autocomplete="email" placeholder="you@example.com (optional)">
       </label>
     </div>
     <label class="field feedback-message" for="feedback-message">Feedback
@@ -319,6 +309,16 @@ ol.steps > li.run-walk-note::before { display: none; }
     </div>
   </form>
 
+
+    <section aria-label="Recent updates" style="margin-top: 1.25rem" class="caveats">
+    <h3 class="how">V1.7 Recent updates -- Dec 28</h3>
+    <ul>
+      <li>Added feedback solicitation to bottom of half marathon full plan</li>
+      <li>Reworded "how it works" section</li>
+
+
+    </ul>
+  </section>
 
 </div>
 
